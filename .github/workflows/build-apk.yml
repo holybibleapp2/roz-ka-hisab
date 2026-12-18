@@ -64,14 +64,13 @@ jobs:
 
       - name: Sign APK with permanent key
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/rozhisab.keystore
+          echo "$SIGNING_KEY_BASE64" | base64 -d > /tmp/rozhisab-key.pem
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/zipalign" -f -p 4 APK_DOWNLOAD/Roz-Ka-Hisab.apk APK_DOWNLOAD/aligned.apk
-          "$BT/apksigner" sign --ks /tmp/rozhisab.keystore --ks-key-alias rozhisab --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out APK_DOWNLOAD/Roz-Ka-Hisab.apk APK_DOWNLOAD/aligned.apk
-          rm -f APK_DOWNLOAD/aligned.apk /tmp/rozhisab.keystore
+          "$BT/apksigner" sign --key /tmp/rozhisab-key.pem --cert signing/cert.pem --out APK_DOWNLOAD/Roz-Ka-Hisab.apk APK_DOWNLOAD/aligned.apk
+          rm -f APK_DOWNLOAD/aligned.apk /tmp/rozhisab-key.pem
           "$BT/apksigner" verify --print-certs APK_DOWNLOAD/Roz-Ka-Hisab.apk | head -5
 
       - name: Verify permanent seal fingerprint (update-chain guard)
