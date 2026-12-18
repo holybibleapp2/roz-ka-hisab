@@ -492,12 +492,23 @@ function categoryForm(){openModal("<h2>"+t("addCategory")+'</h2><form onsubmit="
 function submitCategory(ev){ev.preventDefault();const f=fd(ev.target);S.categories.push({id:uid(),type:f.type,name:f.name,icon:f.icon||"🏷️",archived:false,custom:true});save();closeModal();render();toast(t("savedOk"));return false}
 function toggleArchiveCat(id){const c=catOf(id);c.archived=!c.archived;save();render()}
 /* ---------- export / backup ---------- */
-function download(name,content,mime){const blob=new Blob([content],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function download(name,content,mime){
+ const Cap=window.Capacitor;
+ if(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform()&&Cap.Plugins&&Cap.Plugins.Filesystem&&Cap.Plugins.Share){
+  const bytes=new TextEncoder().encode(content);let bin="";const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH))}
+  Cap.Plugins.Filesystem.writeFile({path:name,data:btoa(bin),directory:"CACHE"})
+   .then(saved=>Cap.Plugins.Share.share({title:name,files:[saved.uri]}))
+   .then(()=>toast(t("savedOk")))
+   .catch(()=>toast("Backup save nahi hua — dobara try karo"));
+  return;
+ }
+ const blob=new Blob([content],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(t("savedOk"))}
 function exportCSV(){const head="Date,Time,Type,Category,Amount (INR),Account,Payment,Person,Notes\n";
  const rows=sortedTxns(S.transactions).reverse().map(x=>{const c=catOf(x.categoryId);const a=accOf(x.accountId);
   return[fmtDate(x.date),x.time||"",x.type,c?c.name:"",(x.amountPaise/100).toFixed(2),a?a.name:"",x.payment||"",'"'+String(x.person||"").replace(/"/g,'""')+'"','"'+String(x.notes||"").replace(/"/g,'""')+'"'].join(",")}).join("\n");
- download("roz-ka-hisab-transactions.csv","﻿"+head+rows,"text/csv;charset=utf-8");toast(t("savedOk"))}
-function exportJSON(){download("roz-ka-hisab-backup-"+todayStr()+".json",JSON.stringify(S,null,2),"application/json");toast(t("savedOk"))}
+ download("roz-ka-hisab-transactions.csv","﻿"+head+rows,"text/csv;charset=utf-8")}
+function exportJSON(){download("roz-ka-hisab-backup-"+todayStr()+".json",JSON.stringify(S,null,2),"application/json")}
 function importJSON(input){const file=input.files[0];if(!file)return;const reader=new FileReader();
  reader.onload=()=>{try{const data=JSON.parse(reader.result);
   if(!data||!Array.isArray(data.transactions)||!Array.isArray(data.accounts)||!data.settings)throw new Error("invalid");

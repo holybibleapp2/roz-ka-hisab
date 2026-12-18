@@ -40,9 +40,9 @@ jobs:
           fi
           # Custom app icon (pre-generated mipmap PNGs)
           cp -r android-res/* android/app/src/main/res/
-          # Version: versionCode 1, versionName 1.0
-          sed -i -E 's/versionCode [0-9]+/versionCode 1/' android/app/build.gradle
-          sed -i -E 's/versionName "[^"]*"/versionName "1.0"/' android/app/build.gradle
+          # Version: versionCode 2, versionName 1.1
+          sed -i -E 's/versionCode [0-9]+/versionCode 2/' android/app/build.gradle
+          sed -i -E 's/versionName "[^"]*"/versionName "1.1"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
           npx cap sync android
 
@@ -61,6 +61,30 @@ jobs:
           cp "$BUILT_APK" APK_DOWNLOAD/Roz-Ka-Hisab.apk
           ls -lh APK_DOWNLOAD/Roz-Ka-Hisab.apk
           test -s APK_DOWNLOAD/Roz-Ka-Hisab.apk
+
+      - name: Sign APK with permanent key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/rozhisab.keystore
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/zipalign" -f -p 4 APK_DOWNLOAD/Roz-Ka-Hisab.apk APK_DOWNLOAD/aligned.apk
+          "$BT/apksigner" sign --ks /tmp/rozhisab.keystore --ks-key-alias rozhisab --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out APK_DOWNLOAD/Roz-Ka-Hisab.apk APK_DOWNLOAD/aligned.apk
+          rm -f APK_DOWNLOAD/aligned.apk /tmp/rozhisab.keystore
+          "$BT/apksigner" verify --print-certs APK_DOWNLOAD/Roz-Ka-Hisab.apk | head -5
+
+      - name: Verify permanent seal fingerprint (update-chain guard)
+        run: |
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          DIGEST=$("$BT/apksigner" verify --print-certs APK_DOWNLOAD/Roz-Ka-Hisab.apk | grep -i "certificate SHA-256 digest" | head -1 | tr -d ' :' | grep -o '[0-9a-f]\{64\}')
+          echo "Signer SHA-256 digest: $DIGEST"
+          if [ "$DIGEST" != "4416c55d620d1f45342887ec1c81f37e5612c7f658fb6135e5e863630458861d" ]; then
+            echo "ERROR: This APK is NOT signed with the permanent rozhisab key."
+            echo "Publishing it would break install-over updates for every user. Failing the build."
+            exit 1
+          fi
+          echo "Permanent seal OK - this build will install over previous builds without uninstall."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
