@@ -1,0 +1,5 @@
+node_modules/
+android/
+APK_DOWNLOAD/
+*.apk
+.DS_Store

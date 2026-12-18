@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<title>Roz Ka Hisab – Income Expense Manager</title>
+<style>
+:root{--bg:#f4f6f5;--card:#ffffff;--text:#12211a;--muted:#6b7a72;--line:#e3eae6;--green:#059669;--green-bg:#e6f5ef;--red:#e05252;--red-bg:#fdecec;--blue:#2563eb;--blue-bg:#e8effd;--amber:#d97706;--amber-bg:#fdf3e0;--nav:#ffffff;--shadow:0 2px 10px rgba(10,40,25,.06)}
+[data-theme="dark"]{--bg:#0d1512;--card:#16211b;--text:#e8f2ec;--muted:#93a89b;--line:#24352b;--green:#34d399;--green-bg:#123528;--red:#f87171;--red-bg:#3a1d1d;--blue:#60a5fa;--blue-bg:#1b2c4a;--amber:#fbbf24;--amber-bg:#3a2d10;--nav:#121d17;--shadow:0 2px 10px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
+header.top{position:sticky;top:0;z-index:20;background:var(--nav);border-bottom:1px solid var(--line);padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;flex:none}
+header.top h1{font-size:18px;margin:0;line-height:1.15}
+header.top small{color:var(--muted);font-size:12px}
+main{max-width:980px;margin:0 auto;padding:14px 14px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .lbl{font-size:12px;color:var(--muted);margin-bottom:4px}
+.stat .val{font-size:20px;font-weight:800}
+.big{font-size:32px;font-weight:900;letter-spacing:-.5px}
+.green{color:var(--green)} .red{color:var(--red)} .blue{color:var(--blue)} .amber{color:var(--amber)} .muted{color:var(--muted)}
+h2{font-size:17px;margin:4px 0 12px} h3{font-size:15px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px} .grow{flex:1;min-width:0} .right{text-align:right}
+.btn{border:0;border-radius:13px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;font-family:inherit}
+.btn:active{opacity:.85}.btn.sec{background:var(--green-bg);color:var(--green)}.btn.redb{background:var(--red-bg);color:var(--red)}
+.btn.blueb{background:var(--blue-bg);color:var(--blue)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}.btn.block{width:100%}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 4px;font-family:inherit;font-weight:700;font-size:12.5px;color:var(--text);cursor:pointer}
+.quick .ic{font-size:22px;display:block;margin-bottom:5px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom button{background:none;border:0;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 0;cursor:pointer;border-radius:12px}
+nav.bottom button .ic{display:block;font-size:21px;line-height:1.2}
+nav.bottom button.on{color:var(--green)}
+nav.bottom button.add .ic{background:var(--green);color:#fff;width:44px;height:44px;line-height:44px;border-radius:50%;margin:-16px auto 2px;font-size:26px;box-shadow:0 4px 14px rgba(5,150,105,.45)}
+.item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.cat-ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;background:var(--green-bg)}
+.item .t{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .amt{font-weight:800;font-size:15px;white-space:nowrap}
+.iconbtn{background:none;border:0;font-size:17px;cursor:pointer;padding:6px;color:var(--muted)}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--green);border-color:transparent}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:22px}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:11.5px}
+tfoot td{font-weight:900;border-top:2px solid var(--line)}
+.scrollx{overflow-x:auto}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:var(--green)}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--amber-bg);color:var(--amber)}
+.badge.red{background:var(--red-bg);color:var(--red)} .badge.green{background:var(--green-bg);color:var(--green)} .badge.blue{background:var(--blue-bg);color:var(--blue)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.empty .ic{font-size:40px;display:block;margin-bottom:8px}
+.menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;font-family:inherit;font-size:15.5px;font-weight:700;color:var(--text);cursor:pointer}
+.menu-item .ic{font-size:23px}.menu-item small{display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:80;background:#12211a;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.center-screen .card{width:100%;max-width:440px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+@media print{nav.bottom,header.top,.noprint{display:none!important}body{padding:0;background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ================= CORE (pure calculation engine, testable) ================= */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function todayStr(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function nowTime(){return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())}
+function fmtINR(paise){const neg=paise<0;const v=Math.abs(paise)/100;const s=v.toLocaleString("en-IN",{minimumFractionDigits:(paise%100===0?0:2),maximumFractionDigits:2});return (neg?"−₹":"₹")+s}
+function toPaise(rupees){const n=parseFloat(rupees);if(!isFinite(n))return NaN;return Math.round(n*100)}
+function dAdd(dateStr,days){const d=new Date(dateStr+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function fmtDate(ds){if(!ds)return"";const p=ds.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function monthOf(ds){return ds.slice(0,7)}
+function monthRange(ym){const[y,m]=ym.split("-").map(Number);const last=new Date(Date.UTC(y,m,0)).getUTCDate();return{from:ym+"-01",to:ym+"-"+String(last).padStart(2,"0"),days:last}}
+function weekRange(ds){const d=new Date(ds+"T12:00:00Z");const dow=(d.getUTCDay()+6)%7;const mon=dAdd(ds,-dow);return{from:mon,to:dAdd(mon,6)}}
+const INCOME_CATS=[["Daily Earnings","💰"],["Salary","🏦"],["Business","🏪"],["Overtime","⏰"],["Bonus","🎁"],["Commission","🤝"],["Freelancing","💻"],["Rental Income","🏠"],["Interest","📈"],["Other Income","➕"]];
+const EXPENSE_CATS=[["Petrol","⛽"],["Diesel","🛢️"],["CNG","🔵"],["Vehicle Maintenance","🔧"],["Food","🍲"],["Grocery","🛒"],["Milk","🥛"],["House Rent","🏠"],["Electricity","💡"],["Water Bill","💧"],["Gas","🔥"],["Mobile Recharge","📱"],["Internet","🌐"],["Medical","💊"],["Hospital","🏥"],["Baby Care","🍼"],["Shopping","🛍️"],["Travel","🚌"],["Education","📚"],["EMI","🏦"],["Insurance","🛡️"],["Entertainment","🎬"],["Family Expenses","👨‍👩‍👧"],["Other Expenses","📦"]];
+function defaultCategories(){const out=[];INCOME_CATS.forEach(c=>out.push({id:"cat_"+c[0].toLowerCase().replace(/[^a-z]+/g,"_"),type:"income",name:c[0],icon:c[1],archived:false,custom:false}));EXPENSE_CATS.forEach(c=>out.push({id:"cat_"+c[0].toLowerCase().replace(/[^a-z]+/g,"_"),type:"expense",name:c[0],icon:c[1],archived:false,custom:false}));return out}
+function newState(){return{settings:{name:"",lang:"en",theme:"system",pinHash:"",setupDone:false,hideBalance:false},accounts:[],categories:defaultCategories(),transactions:[],vehicles:[],fuel:[],salaryRecords:[],loans:[],budgets:[],goals:[],recurring:[]}}
+/* flow of a transaction for one account: +inflow / -outflow / 0 */
+function flowFor(t,accountId){const a=t.amountPaise;switch(t.type){
+ case "income":return t.accountId===accountId?a:0;
+ case "expense":return t.accountId===accountId?-a:0;
+ case "transfer":if(t.accountId===accountId)return -a;if(t.toAccountId===accountId)return a;return 0;
+ case "loan_out":case "repay_out":case "savings_alloc":return t.accountId===accountId?-a:0;
+ case "loan_in":case "repay_in":return t.accountId===accountId?a:0;
+ default:return 0}}
+function accountBalance(S,accountId,uptoDate){const acc=S.accounts.find(x=>x.id===accountId);if(!acc)return 0;let bal=acc.openingPaise||0;for(const t of S.transactions){if(uptoDate&&t.date>uptoDate)continue;bal+=flowFor(t,accountId)}return bal}
+function totalBalance(S,uptoDate){return S.accounts.filter(a=>!a.archived).reduce((s,a)=>s+accountBalance(S,a.id,uptoDate),0)}
+function inRange(d,from,to){return(!from||d>=from)&&(!to||d<=to)}
+function totals(S,from,to){let income=0,expense=0,salary=0,petrol=0;const salCat=S.categories.find(c=>c.type==="income"&&c.name==="Salary");for(const t of S.transactions){if(!inRange(t.date,from,to))continue;
+ if(t.type==="income"){income+=t.amountPaise;if(salCat&&t.categoryId===salCat.id)salary+=t.amountPaise}
+ else if(t.type==="expense"){expense+=t.amountPaise;if(t.source==="fuel")petrol+=t.amountPaise}}
+ return{income,expense,salary,petrol,net:income-expense}}
+function dailySummary(S,date){const opening=totalBalance(S,dAdd(date,-1));let earnings=0,salary=0,otherIncome=0,petrol=0,otherExp=0,flow=0;const salCat=S.categories.find(c=>c.type==="income"&&c.name==="Salary");
+ for(const t of S.transactions){if(t.date!==date)continue;for(const a of S.accounts)flow+=flowFor(t,a.id);
+  if(t.type==="income"){if(salCat&&t.categoryId===salCat.id)salary+=t.amountPaise;else{otherIncome+=t.amountPaise}}
+  else if(t.type==="expense"){if(t.source==="fuel")petrol+=t.amountPaise;else otherExp+=t.amountPaise}}
+ earnings=otherIncome;const income=salary+otherIncome,expense=petrol+otherExp;
+ return{opening,earnings,salary,otherIncome,petrol,otherExp,income,expense,net:income-expense,closing:opening+flow}}
+function addTxn(S,t){t.id=t.id||uid();t.createdAt=Date.now();S.transactions.push(t);return t}
+function catByName(S,type,name){return S.categories.find(c=>c.type===type&&c.name===name)}
+function addFuelEntry(S,f){f.id=f.id||uid();f.totalPaise=Math.round(f.pricePaisePerLitre*f.litres);S.fuel.push(f);
+ const catName=f.fuelType==="Diesel"?"Diesel":f.fuelType==="CNG"?"CNG":"Petrol";const cat=catByName(S,"expense",catName)||catByName(S,"expense","Petrol");
+ addTxn(S,{type:"expense",amountPaise:f.totalPaise,categoryId:cat?cat.id:"",date:f.date,time:f.time||"12:00",accountId:f.accountId,payment:f.payment||"Cash",person:f.pump||"",notes:"Fuel "+f.litres+" L",source:"fuel",refId:f.id});return f}
+function deleteFuelEntry(S,id){S.fuel=S.fuel.filter(f=>f.id!==id);S.transactions=S.transactions.filter(t=>!(t.source==="fuel"&&t.refId===id))}
+function salaryPayable(r){return (r.expectedPaise||0)+(r.overtimePaise||0)+(r.bonusPaise||0)-(r.deductionsPaise||0)-(r.advancePaise||0)}
+function salaryReceived(r){return (r.payments||[]).reduce((s,p)=>s+p.amountPaise,0)}
+function addSalaryPayment(S,recordId,p){const r=S.salaryRecords.find(x=>x.id===recordId);if(!r)return null;p.id=p.id||uid();r.payments=r.payments||[];r.payments.push(p);
+ const cat=catByName(S,"income","Salary");addTxn(S,{type:"income",amountPaise:p.amountPaise,categoryId:cat?cat.id:"",date:p.date,time:p.time||"12:00",accountId:p.accountId,payment:p.payment||"Bank Transfer",person:r.employer||"",notes:"Salary "+r.month,source:"salary",refId:p.id});return p}
+function deleteSalaryRecord(S,id){const r=S.salaryRecords.find(x=>x.id===id);if(r){const pids=(r.payments||[]).map(p=>p.id);S.transactions=S.transactions.filter(t=>!(t.source==="salary"&&pids.includes(t.refId)))}S.salaryRecords=S.salaryRecords.filter(x=>x.id!==id)}
+function createLoan(S,loan){loan.id=loan.id||uid();loan.repayments=loan.repayments||[];S.loans.push(loan);
+ addTxn(S,{type:loan.direction==="given"?"loan_out":"loan_in",amountPaise:loan.amountPaise,categoryId:"",date:loan.date,time:loan.time||"12:00",accountId:loan.accountId,payment:loan.payment||"Cash",person:loan.person,notes:loan.direction==="given"?"उधार दिया":"उधार लिया",source:"loan",refId:loan.id});return loan}
+function loanRemaining(loan){return loan.amountPaise-(loan.repayments||[]).reduce((s,r)=>s+r.amountPaise,0)}
+function repayLoan(S,loanId,rep){const loan=S.loans.find(x=>x.id===loanId);if(!loan)return null;rep.id=rep.id||uid();loan.repayments=loan.repayments||[];loan.repayments.push(rep);
+ addTxn(S,{type:loan.direction==="given"?"repay_in":"repay_out",amountPaise:rep.amountPaise,categoryId:"",date:rep.date,time:rep.time||"12:00",accountId:rep.accountId,payment:rep.payment||"Cash",person:loan.person,notes:"Udhar repayment",source:"loan",refId:rep.id});return rep}
+function deleteLoan(S,id){const loan=S.loans.find(x=>x.id===id);if(loan){const ids=[loan.id,...(loan.repayments||[]).map(r=>r.id)];S.transactions=S.transactions.filter(t=>!(t.source==="loan"&&ids.includes(t.refId)))}S.loans=S.loans.filter(x=>x.id!==id)}
+function outstanding(S){let receive=0,pay=0;for(const l of S.loans){const rem=loanRemaining(l);if(l.direction==="given")receive+=rem;else pay+=rem}return{receive,pay}}
+function fuelStats(S,vehicleId){const list=S.fuel.filter(f=>!vehicleId||f.vehicleId===vehicleId).slice().sort((a,b)=>a.date<b.date?-1:1);
+ const today=todayStr(),wk=weekRange(today),mo=monthRange(monthOf(today)),yr=today.slice(0,4);
+ const sum=(fn)=>list.filter(fn).reduce((s,f)=>s+f.totalPaise,0);
+ let mileage=null,costPerKm=null,distance=null;
+ const fulls=list.filter(f=>f.fullTank&&f.odometer>0);
+ if(fulls.length>=2){const first=fulls[0],last=fulls[fulls.length-1];distance=last.odometer-first.odometer;
+  const litresBetween=list.filter(f=>(f.date>first.date||(f.date===first.date&&f.id!==first.id))&&f.date<=last.date).reduce((s,f)=>s+f.litres,0);
+  const costBetween=list.filter(f=>(f.date>first.date||(f.date===first.date&&f.id!==first.id))&&f.date<=last.date).reduce((s,f)=>s+f.totalPaise,0);
+  if(distance>0&&litresBetween>0){mileage=distance/litresBetween;costPerKm=costBetween/distance}}
+ return{today:sum(f=>f.date===today),week:sum(f=>inRange(f.date,wk.from,wk.to)),month:sum(f=>inRange(f.date,mo.from,mo.to)),year:sum(f=>f.date.startsWith(yr)),totalLitres:list.reduce((s,f)=>s+f.litres,0),distance,mileage,costPerKm}}
+function nextRecurDate(date,freq){if(freq==="daily")return dAdd(date,1);if(freq==="weekly")return dAdd(date,7);
+ const d=new Date(date+"T12:00:00Z");if(freq==="monthly")d.setUTCMonth(d.getUTCMonth()+1);else if(freq==="yearly")d.setUTCFullYear(d.getUTCFullYear()+1);return d.toISOString().slice(0,10)}
+function generateRecurring(S){let made=0;const today=todayStr();for(const r of S.recurring){if(!r.active)continue;let guard=0;
+ while(r.nextDate<=today&&guard<400){const exists=S.transactions.some(t=>t.source==="recurring"&&t.refId===r.id&&t.date===r.nextDate);
+  if(!exists){addTxn(S,{type:r.type,amountPaise:r.amountPaise,categoryId:r.categoryId,date:r.nextDate,time:"09:00",accountId:r.accountId,payment:r.payment||"Cash",person:r.person||"",notes:(r.notes||"")+" (recurring)",source:"recurring",refId:r.id});made++}
+  r.nextDate=nextRecurDate(r.nextDate,r.frequency);guard++}}return made}
+/* ================= END CORE ================= */
+</script>
+<script>
+/* ================= UI ================= */
+const LS_KEY="roz_ka_hisab_v1";
+let S;try{S=JSON.parse(localStorage.getItem(LS_KEY))||newState()}catch(e){S=newState()}
+if(!S.categories||!S.categories.length)S.categories=defaultCategories();
+let view="home",dailyDate=todayStr(),reportPeriod="month",reportFrom="",reportTo="",reportMonth=monthOf(todayStr());
+let txnFilter={q:"",type:"all",account:"all",payment:"all",from:"",to:"",sort:"new"};
+let udharTab="given",lastDeleted=null;
+function save(){localStorage.setItem(LS_KEY,JSON.stringify(S))}
+const I18N={
+en:{home:"Home",daily:"Daily",add:"Add Entry",reports:"Reports",more:"More",balance:"Total Balance",todayIncome:"Today's Income",todayExpense:"Today's Expense",todayNet:"Today's Savings",monthIncome:"This Month Income",monthExpense:"This Month Expense",monthSalary:"This Month Salary",monthNet:"This Month Savings",petrol:"Petrol (Month)",avgIncome:"Avg Daily Income",avgExpense:"Avg Daily Expense",avgSavings:"Avg Daily Savings",toReceive:"Udhar to Receive",toPay:"Udhar to Pay",recent:"Recent Transactions",quickAdd:"Quick Add",income:"Income",expense:"Expense",salary:"Salary",save:"Save",cancel:"Cancel",amount:"Amount (₹)",category:"Category",date:"Date",time:"Time",account:"Account",payment:"Payment Method",person:"Person / Source",notes:"Notes",noData:"No entries yet",setup:"Welcome to Roz Ka Hisab",yourName:"Your name",language:"Language",firstAccount:"First account",accountName:"Account name",opening:"Opening balance (₹)",start:"Start",dailyHisab:"Daily Hisab",openingBal:"Opening Balance",closingBal:"Closing Balance",earnings:"Daily Earnings",otherIncome:"Other Income",otherExp:"Other Expenses",net:"Net Savings",transactions:"Transactions",history:"Transaction History",search:"Search amount, category, person, notes…",edit:"Edit",del:"Delete",duplicate:"Duplicate",confirmDel:"Delete this entry?",yes:"Yes",no:"No",settings:"Settings",theme:"Theme",light:"Light",dark:"Dark",system:"System",pin:"PIN Lock",setPin:"Set PIN",removePin:"Remove PIN",enterPin:"Enter PIN",unlock:"Unlock",wrongPin:"Wrong PIN",reset:"Reset all data",resetConfirm:"All data will be deleted permanently. Continue?",exportData:"Export & Backup",backup:"JSON Backup",restore:"Restore Backup",csv:"CSV Export (Transactions)",printReport:"Print Monthly Report",accounts:"Wallets & Accounts",transfer:"Transfer Money",udhar:"Udhar Manager",given:"Money Given – उधार दिया",taken:"Money Taken – उधार लिया",budgets:"Monthly Budget",goals:"Savings Goals",recurring:"Recurring Entries",categories:"Categories",petrolMgr:"Petrol & Vehicle",salaryMgr:"Salary Manager",vehicles:"Vehicles",addVehicle:"Add Vehicle",addFuel:"Add Petrol / Fuel",litres:"Litres",pricePerLitre:"Price per litre (₹)",odometer:"Odometer (km)",fullTank:"Full tank",pump:"Petrol pump",mileage:"Mileage",costKm:"Cost per km",distance:"Distance",expected:"Expected Salary",received:"Received",pending:"Pending",addPayment:"Add Payment",employer:"Company / Employer",addSalary:"Add Salary Record",overdue:"Overdue",remaining:"Remaining",repay:"Repayment",dueDate:"Due date",mobile:"Mobile (optional)",addLoan:"Add Udhar",addBudget:"Add Budget",spent:"Spent",addGoal:"Add Goal",target:"Target amount (₹)",savedAmt:"Saved",addSavings:"Add Savings",frequency:"Frequency",nextDate:"Next date",active:"Active",paused:"Paused",addCategory:"Add Category",archive:"Archive",restoreCat:"Restore",custom:"Custom",total:"Total",highestIncomeDay:"Highest income day",highestExpenseDay:"Highest expense day",earningDays:"Earning days",expenseDays:"Expense days",zeroDays:"Zero-income days",catBreakdown:"Category Breakdown",incomeVsExpense:"Income vs Expense (last 6 months)",expenseByCat:"Expenses by Category",yesterday:"Yesterday",thisWeek:"This Week",from:"From",to:"To",apply:"Apply",all:"All",sortNew:"Newest first",sortOld:"Oldest first",sortHigh:"Highest amount",sortLow:"Lowest amount",undo:"Undo",deleted:"Deleted",savedOk:"Saved ✓",invalidAmount:"Enter a valid amount greater than 0",fillAll:"Please fill required fields",about:"All data stays on this phone only. No login, no cloud sync, no biometric unlock in this version.",profile:"Profile",newAccount:"Add Account",accountType:"Account type",archived:"Archived",monthlyTable:"Monthly date-wise report",avgCal:"per calendar day",avgEarn:"per earning day"},
+hi:{home:"होम",daily:"रोज़ का",add:"एंट्री जोड़ें",reports:"रिपोर्ट",more:"और",balance:"कुल बैलेंस",todayIncome:"आज की आमदनी",todayExpense:"आज का खर्च",todayNet:"आज की बचत",monthIncome:"इस महीने की आमदनी",monthExpense:"इस महीने का खर्च",monthSalary:"इस महीने की तनख्वाह",monthNet:"इस महीने की बचत",petrol:"पेट्रोल (महीना)",avgIncome:"रोज़ की औसत आमदनी",avgExpense:"रोज़ का औसत खर्च",avgSavings:"रोज़ की औसत बचत",toReceive:"उधार लेना है",toPay:"उधार देना है",recent:"हाल की एंट्री",quickAdd:"जल्दी जोड़ें",income:"आमदनी",expense:"खर्च",salary:"तनख्वाह",save:"सेव करें",cancel:"रद्द करें",amount:"रकम (₹)",category:"श्रेणी",date:"तारीख",time:"समय",account:"खाता",payment:"भुगतान का तरीका",person:"व्यक्ति / स्रोत",notes:"नोट",noData:"अभी कोई एंट्री नहीं",setup:"रोज़ का हिसाब में स्वागत है",yourName:"आपका नाम",language:"भाषा",firstAccount:"पहला खाता",accountName:"खाते का नाम",opening:"शुरुआती बैलेंस (₹)",start:"शुरू करें",dailyHisab:"रोज़ का हिसाब",openingBal:"शुरुआती बैलेंस",closingBal:"अंतिम बैलेंस",earnings:"रोज़ की कमाई",otherIncome:"अन्य आमदनी",otherExp:"अन्य खर्च",net:"कुल बचत",transactions:"एंट्री",history:"सभी एंट्री",search:"रकम, श्रेणी, व्यक्ति, नोट खोजें…",edit:"बदलें",del:"हटाएँ",duplicate:"कॉपी करें",confirmDel:"यह एंट्री हटाएँ?",yes:"हाँ",no:"नहीं",settings:"सेटिंग",theme:"थीम",light:"हल्की",dark:"गहरी",system:"सिस्टम",pin:"PIN लॉक",setPin:"PIN लगाएँ",removePin:"PIN हटाएँ",enterPin:"PIN डालें",unlock:"खोलें",wrongPin:"गलत PIN",reset:"सारा डेटा हटाएँ",resetConfirm:"सारा डेटा हमेशा के लिए हट जाएगा। जारी रखें?",exportData:"एक्सपोर्ट और बैकअप",backup:"JSON बैकअप",restore:"बैकअप वापस लाएँ",csv:"CSV एक्सपोर्ट (एंट्री)",printReport:"महीने की रिपोर्ट प्रिंट करें",accounts:"खाते",transfer:"पैसे भेजें (ट्रांसफर)",udhar:"उधार",given:"उधार दिया",taken:"उधार लिया",budgets:"महीने का बजट",goals:"बचत के लक्ष्य",recurring:"हर बार की एंट्री",categories:"श्रेणियाँ",petrolMgr:"पेट्रोल और गाड़ी",salaryMgr:"तनख्वाह",vehicles:"गाड़ियाँ",addVehicle:"गाड़ी जोड़ें",addFuel:"पेट्रोल भरवाएँ",litres:"लीटर",pricePerLitre:"प्रति लीटर दाम (₹)",odometer:"ओडोमीटर (km)",fullTank:"फुल टंकी",pump:"पेट्रोल पंप",mileage:"माइलेज",costKm:"प्रति km खर्च",distance:"दूरी",expected:"तय तनख्वाह",received:"मिली",pending:"बाकी",addPayment:"भुगतान जोड़ें",employer:"कंपनी / मालिक",addSalary:"तनख्वाह रिकॉर्ड जोड़ें",overdue:"समय निकल गया",remaining:"बाकी",repay:"वापसी",dueDate:"वापसी की तारीख",mobile:"मोबाइल (वैकल्पिक)",addLoan:"उधार जोड़ें",addBudget:"बजट जोड़ें",spent:"खर्च हुआ",addGoal:"लक्ष्य जोड़ें",target:"लक्ष्य रकम (₹)",savedAmt:"बचाया",addSavings:"बचत जोड़ें",frequency:"कितनी बार",nextDate:"अगली तारीख",active:"चालू",paused:"रुका हुआ",addCategory:"श्रेणी जोड़ें",archive:"छिपाएँ",restoreCat:"वापस लाएँ",custom:"अपनी",total:"कुल",highestIncomeDay:"सबसे ज़्यादा आमदनी वाला दिन",highestExpenseDay:"सबसे ज़्यादा खर्च वाला दिन",earningDays:"कमाई वाले दिन",expenseDays:"खर्च वाले दिन",zeroDays:"बिना कमाई के दिन",catBreakdown:"श्रेणी अनुसार",incomeVsExpense:"आमदनी बनाम खर्च (पिछले 6 महीने)",expenseByCat:"श्रेणी अनुसार खर्च",yesterday:"कल",thisWeek:"यह हफ़्ता",from:"से",to:"तक",apply:"दिखाएँ",all:"सभी",sortNew:"नई पहले",sortOld:"पुरानी पहले",sortHigh:"बड़ी रकम पहले",sortLow:"छोटी रकम पहले",undo:"वापस लाएँ",deleted:"हट गया",savedOk:"सेव हो गया ✓",invalidAmount:"0 से बड़ी सही रकम डालें",fillAll:"ज़रूरी जानकारी भरें",about:"सारा डेटा सिर्फ़ इसी फोन में रहता है। कोई लॉगिन, क्लाउड सिंक या फिंगरप्रिंट लॉक इस version में नहीं है।",profile:"प्रोफ़ाइल",newAccount:"खाता जोड़ें",accountType:"खाते का प्रकार",archived:"छिपा हुआ",monthlyTable:"महीने की तारीख-वार रिपोर्ट",avgCal:"प्रति दिन",avgEarn:"प्रति कमाई-दिन"}};
+function t(k){return (I18N[S.settings.lang]||I18N.en)[k]||I18N.en[k]||k}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(p){return S.settings.hideBalance?"₹ ••••":fmtINR(p)}
+function catOf(id){return S.categories.find(c=>c.id===id)}
+function accOf(id){return S.accounts.find(a=>a.id===id)}
+function toast(msg,actionLabel,actionFn){const el=document.getElementById("toast");el.innerHTML=esc(msg)+(actionLabel?' <button style="background:none;border:0;color:#34d399;font-weight:800;font-size:14px;cursor:pointer" id="toast-act">'+esc(actionLabel)+"</button>":"");el.classList.add("show");if(actionFn)document.getElementById("toast-act").onclick=()=>{actionFn();el.classList.remove("show")};clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3500)}
+function applyTheme(){let th=S.settings.theme;if(th==="system")th=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",th)}
+function openModal(html){document.getElementById("modal-root").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+html+"</div></div>"}
+function closeModal(){document.getElementById("modal-root").innerHTML=""}
+function fd(form){return Object.fromEntries(new FormData(form).entries())}
+function accOptions(sel){return S.accounts.filter(a=>!a.archived).map(a=>'<option value="'+a.id+'"'+(a.id===sel?" selected":"")+">"+esc(a.name)+"</option>").join("")}
+function catOptions(type,sel){return S.categories.filter(c=>c.type===type&&!c.archived).map(c=>'<option value="'+c.id+'"'+(c.id===sel?" selected":"")+">"+c.icon+" "+esc(c.name)+"</option>").join("")}
+const PAYMENTS=["Cash","UPI","Bank Transfer","Card","Cheque","Other"];
+function payOptions(sel){return PAYMENTS.map(p=>'<option'+(p===sel?" selected":"")+">"+p+"</option>").join("")}
+function txnItem(tx,showDate){const c=catOf(tx.categoryId);const isIn=tx.type==="income"||tx.type==="loan_in"||tx.type==="repay_in";const isOut=tx.type==="expense"||tx.type==="loan_out"||tx.type==="repay_out"||tx.type==="savings_alloc";
+ const title=c?c.name:(tx.type==="transfer"?"Transfer":tx.notes||tx.type);const icon=c?c.icon:(tx.type==="transfer"?"🔁":tx.type.startsWith("loan")||tx.type.startsWith("repay")?"🤝":"💾");
+ const acc=accOf(tx.accountId);const sub=[showDate?fmtDate(tx.date):"",tx.time||"",acc?acc.name:"",tx.person||"",tx.source&&tx.source!=="manual"?tx.source:""].filter(Boolean).join(" · ");
+ const sign=tx.type==="transfer"?"":isIn?"+":"−";const cls=tx.type==="transfer"?"blue":isIn?"green":"red";
+ const editable=tx.source==="manual"||tx.source==="recurring"||!tx.source;
+ return '<div class="item"><div class="cat-ic" style="background:'+(isIn?"var(--green-bg)":isOut?"var(--red-bg)":"var(--blue-bg)")+'">'+icon+'</div><div class="grow"><div class="t">'+esc(title)+'</div><div class="s">'+esc(sub)+(tx.notes&&c?" · "+esc(tx.notes):"")+'</div></div><div class="amt '+cls+'">'+sign+fmtINR(tx.amountPaise)+"</div>"+
+ (editable?'<button class="iconbtn" onclick="dupTxn(\''+tx.id+'\')" aria-label="duplicate">📄</button><button class="iconbtn" onclick="editTxn(\''+tx.id+'\')" aria-label="edit">✏️</button><button class="iconbtn" onclick="delTxn(\''+tx.id+'\')" aria-label="delete">🗑️</button>':"")+"</div>"}
+function sortedTxns(list){return list.slice().sort((a,b)=>(b.date+b.time)<(a.date+a.time)?-1:1)}
+function statCard(label,val,cls){return '<div class="card stat" style="margin:0"><div class="lbl">'+label+'</div><div class="val '+(cls||"")+'">'+val+"</div></div>"}
+function barChart(pairs){const max=Math.max(1,...pairs.flatMap(p=>[p[1],p[2]]));const W=640,H=190,bw=W/pairs.length;
+ let s='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto">';
+ pairs.forEach((p,i)=>{const x=i*bw+bw*0.18,w=bw*0.26;const h1=(p[1]/max)*(H-45),h2=(p[2]/max)*(H-45);
+  s+='<rect x="'+x+'" y="'+(H-28-h1)+'" width="'+w+'" height="'+h1+'" rx="4" fill="#059669"/><rect x="'+(x+w+3)+'" y="'+(H-28-h2)+'" width="'+w+'" height="'+h2+'" rx="4" fill="#e05252"/>';
+  s+='<text x="'+(i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="15" fill="currentColor" opacity=".6">'+esc(p[0])+"</text>"});
+ return s+"</svg>"}
+function donut(parts){const total=parts.reduce((s,p)=>s+p[1],0);if(!total)return '<div class="empty"><span class="ic">🍩</span>'+t("noData")+"</div>";
+ const colors=["#059669","#e05252","#2563eb","#d97706","#7c3aed","#0891b2","#db2777","#65a30d"];let off=25;const C=2*Math.PI*60;
+ let circles='<circle cx="80" cy="80" r="60" fill="none" stroke="var(--line)" stroke-width="26"/>';
+ parts.slice(0,8).forEach((p,i)=>{const frac=p[1]/total;circles+='<circle cx="80" cy="80" r="60" fill="none" stroke="'+colors[i%8]+'" stroke-width="26" stroke-dasharray="'+(frac*C)+" "+C+'" stroke-dashoffset="'+(off/100*C)+'" transform="rotate(-90 80 80)"/>';off-=frac*100});
+ const legend=parts.slice(0,8).map((p,i)=>'<div class="row" style="padding:4px 0"><span class="dot" style="background:'+colors[i%8]+'"></span><span class="grow">'+esc(p[0])+'</span><b>'+fmtINR(p[1])+"</b></div>").join("");
+ return '<div class="row" style="align-items:flex-start;flex-wrap:wrap"><svg viewBox="0 0 160 160" style="width:150px;height:150px;flex:none">'+circles+'</svg><div class="grow" style="min-width:180px">'+legend+"</div></div>"}
+/* ---------- forms: income / expense ---------- */
+function txnForm(type,existing,presetDate,presetCatName){const tx=existing||{};let catId=tx.categoryId;
+ if(!catId&&presetCatName){const c=catByName(S,type,presetCatName);if(c)catId=c.id}
+ openModal("<h2>"+(existing?t("edit"):"➕")+" "+(type==="income"?t("income"):t("expense"))+"</h2>"+
+ '<form onsubmit="return submitTxn(event,\''+type+"','"+(existing?existing.id:"")+'\')">'+
+ '<label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal" value="'+(tx.amountPaise?tx.amountPaise/100:"")+'">'+
+ '<label class="f">'+t("category")+'</label><select name="categoryId">'+catOptions(type,catId)+"</select>"+
+ '<div class="grid2"><div><label class="f">'+t("date")+'</label><input name="date" type="date" required value="'+(tx.date||presetDate||todayStr())+'"></div>'+
+ '<div><label class="f">'+t("time")+'</label><input name="time" type="time" value="'+(tx.time||nowTime())+'"></div></div>'+
+ '<label class="f">'+t("account")+'</label><select name="accountId">'+accOptions(tx.accountId)+"</select>"+
+ '<label class="f">'+t("payment")+'</label><select name="payment">'+payOptions(tx.payment||"Cash")+"</select>"+
+ '<label class="f">'+t("person")+'</label><input name="person" value="'+esc(tx.person||"")+'">'+
+ '<label class="f">'+t("notes")+'</label><input name="notes" value="'+esc(tx.notes||"")+'">'+
+ '<div style="height:16px"></div><button class="btn block">'+t("save")+'</button><div style="height:8px"></div><button type="button" class="btn ghost block" onclick="closeModal()">'+t("cancel")+"</button></form>")}
+function submitTxn(ev,type,id){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);
+ if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ if(!f.accountId){toast(t("fillAll"));return false}
+ const data={type,amountPaise:amt,categoryId:f.categoryId,date:f.date,time:f.time,accountId:f.accountId,payment:f.payment,person:f.person,notes:f.notes,source:"manual"};
+ if(id){const tx=S.transactions.find(x=>x.id===id);Object.assign(tx,data)}else addTxn(S,data);
+ save();closeModal();render();toast(t("savedOk"));return false}
+function editTxn(id){const tx=S.transactions.find(x=>x.id===id);if(tx)txnForm(tx.type,tx)}
+function delTxn(id){if(!confirm(t("confirmDel")))return;const i=S.transactions.findIndex(x=>x.id===id);lastDeleted=S.transactions[i];S.transactions.splice(i,1);save();render();
+ toast(t("deleted"),t("undo"),()=>{if(lastDeleted){S.transactions.push(lastDeleted);lastDeleted=null;save();render()}})}
+function dupTxn(id){const tx=S.transactions.find(x=>x.id===id);if(!tx)return;const copy=Object.assign({},tx,{id:uid(),date:todayStr(),source:"manual"});delete copy.refId;S.transactions.push(copy);save();render();toast(t("savedOk"))}
+/* ---------- home ---------- */
+function viewHome(){const today=todayStr(),yest=dAdd(today,-1),wk=weekRange(today),mo=monthRange(monthOf(today));
+ const td=totals(S,today,today),yd=totals(S,yest,yest),w=totals(S,wk.from,wk.to),m=totals(S,mo.from,mo.to);
+ const elapsed=Math.min(mo.days,Number(today.slice(8,10)));const out=outstanding(S);
+ const months=[];for(let i=5;i>=0;i--){const d=new Date(today+"T12:00:00Z");d.setUTCMonth(d.getUTCMonth()-i);const ym=d.toISOString().slice(0,7);const r=monthRange(ym);const tt=totals(S,r.from,r.to);months.push([ym.slice(5)+"/"+ym.slice(2,4),tt.income/100,tt.expense/100])}
+ const catMap={};S.transactions.filter(x=>x.type==="expense"&&inRange(x.date,mo.from,mo.to)).forEach(x=>{const c=catOf(x.categoryId);const n=c?c.name:"Other";catMap[n]=(catMap[n]||0)+x.amountPaise});
+ const catParts=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+ const recent=sortedTxns(S.transactions).slice(0,8);
+ return '<div class="card" style="background:var(--green);color:#fff;border:0"><div class="row"><div class="grow"><div style="opacity:.85;font-size:13px">'+t("balance")+'</div><div class="big">'+money(totalBalance(S))+'</div><div style="opacity:.85;font-size:13px">'+esc(S.settings.name||"")+" · "+fmtDate(today)+'</div></div><button class="iconbtn" style="color:#fff;font-size:24px" onclick="toggleHide()">'+(S.settings.hideBalance?"🙈":"👁️")+"</button></div></div>"+
+ '<div class="card"><h3>'+t("quickAdd")+'</h3><div class="quick">'+
+ '<button onclick="txnForm(\'income\')"><span class="ic">💰</span>'+t("income")+'</button>'+
+ '<button onclick="txnForm(\'expense\')"><span class="ic">🧾</span>'+t("expense")+'</button>'+
+ '<button onclick="go(\'petrol\')"><span class="ic">⛽</span>Petrol</button>'+
+ '<button onclick="go(\'salary\')"><span class="ic">🏦</span>'+t("salary")+"</button></div></div>"+
+ '<div class="grid">'+statCard(t("todayIncome"),fmtINR(td.income),"green")+statCard(t("todayExpense"),fmtINR(td.expense),"red")+statCard(t("todayNet"),fmtINR(td.net),td.net>=0?"blue":"red")+
+ statCard(t("yesterday")+" +/−",fmtINR(yd.income)+" / "+fmtINR(yd.expense))+statCard(t("thisWeek")+" +/−",fmtINR(w.income)+" / "+fmtINR(w.expense))+
+ statCard(t("monthIncome"),fmtINR(m.income),"green")+statCard(t("monthExpense"),fmtINR(m.expense),"red")+statCard(t("monthSalary"),fmtINR(m.salary),"green")+
+ statCard(t("monthNet"),fmtINR(m.net),m.net>=0?"blue":"red")+statCard(t("petrol"),fmtINR(m.petrol),"amber")+
+ statCard(t("avgIncome"),fmtINR(Math.round(m.income/Math.max(1,elapsed))),"green")+statCard(t("avgExpense"),fmtINR(Math.round(m.expense/Math.max(1,elapsed))),"red")+
+ statCard(t("avgSavings"),fmtINR(Math.round(m.net/Math.max(1,elapsed))),"blue")+
+ statCard(t("toReceive"),fmtINR(out.receive),"green")+statCard(t("toPay"),fmtINR(out.pay),"red")+"</div>"+
+ '<div style="height:14px"></div><div class="card"><h3>'+t("incomeVsExpense")+"</h3>"+barChart(months)+'<div class="legend"><span><span class="dot" style="background:#059669"></span>'+t("income")+'</span><span><span class="dot" style="background:#e05252"></span>'+t("expense")+"</span></div></div>"+
+ '<div class="card"><h3>'+t("expenseByCat")+"</h3>"+donut(catParts)+"</div>"+
+ '<div class="card"><div class="row"><h3 class="grow" style="margin:0">'+t("recent")+'</h3><button class="btn sec sm" onclick="go(\'history\')">'+t("history")+"</button></div>"+
+ (recent.length?recent.map(x=>txnItem(x,true)).join(""):'<div class="empty"><span class="ic">📒</span>'+t("noData")+"</div>")+"</div>"}
+function toggleHide(){S.settings.hideBalance=!S.settings.hideBalance;save();render()}
+/* ---------- daily ---------- */
+function viewDaily(){const d=dailySummary(S,dailyDate);const list=sortedTxns(S.transactions.filter(x=>x.date===dailyDate));
+ const row=(l,v,cls)=>'<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="grow muted">'+l+'</span><b class="'+(cls||"")+'">'+fmtINR(v)+"</b></div>";
+ return '<div class="card"><div class="row"><button class="btn sec sm" onclick="shiftDay(-1)">◀</button><input type="date" value="'+dailyDate+'" onchange="dailyDate=this.value;render()" style="flex:1"><button class="btn sec sm" onclick="shiftDay(1)">▶</button></div>'+
+ '<h2 style="margin-top:14px">'+t("dailyHisab")+" · "+fmtDate(dailyDate)+"</h2>"+
+ row(t("openingBal"),d.opening,"blue")+row(t("earnings"),d.earnings,"green")+row(t("salary"),d.salary,"green")+row(t("otherIncome"),d.otherIncome,"green")+
+ row("Petrol",d.petrol,"red")+row(t("otherExp"),d.otherExp,"red")+row(t("net"),d.net,d.net>=0?"green":"red")+row(t("closingBal"),d.closing,"blue")+
+ '<div class="grid2" style="margin-top:14px"><button class="btn" onclick="txnForm(\'income\',null,\''+dailyDate+'\')">+ '+t("income")+'</button><button class="btn redb" onclick="txnForm(\'expense\',null,\''+dailyDate+"\")\">+ "+t("expense")+"</button></div></div>"+
+ '<div class="card"><h3>'+t("transactions")+"</h3>"+(list.length?list.map(x=>txnItem(x,false)).join(""):'<div class="empty"><span class="ic">📅</span>'+t("noData")+"</div>")+"</div>"}
+function shiftDay(n){dailyDate=dAdd(dailyDate,n);render()}
+/* ---------- add menu ---------- */
+function viewAdd(){const items=[["💰",t("income"),"txnForm('income')"],["🧾",t("expense"),"txnForm('expense')"],["⛽","Petrol","go('petrol')"],["🏦",t("salary"),"go('salary')"],["🤝",t("udhar"),"go('udhar')"],["🔁",t("transfer"),"transferForm()"]];
+ return "<h2>"+t("add")+"</h2>"+items.map(i=>'<button class="menu-item" onclick="'+i[2]+'"><span class="ic">'+i[0]+'</span><span class="grow">'+i[1]+"</span>›</button>").join("")}
+/* ---------- reports ---------- */
+function periodRange(p){const today=todayStr();switch(p){
+ case "today":return[fromTo(today,today)];case "yesterday":return[fromTo(dAdd(today,-1),dAdd(today,-1))];
+ case "week":return[fromTo(weekRange(today).from,weekRange(today).to)];
+ case "lastweek":return[fromTo(dAdd(weekRange(today).from,-7),dAdd(weekRange(today).to,-7))];
+ case "month":return[fromTo(monthRange(monthOf(today)).from,monthRange(monthOf(today)).to)];
+ case "lastmonth":{const d=new Date(today+"T12:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);const r=monthRange(d.toISOString().slice(0,7));return[fromTo(r.from,r.to)]}
+ case "year":return[fromTo(today.slice(0,4)+"-01-01",today.slice(0,4)+"-12-31")];
+ case "lastyear":{const y=Number(today.slice(0,4))-1;return[fromTo(y+"-01-01",y+"-12-31")]}
+ case "custom":return[fromTo(reportFrom||today,reportTo||today)];default:return[fromTo(today,today)]}}
+function fromTo(a,b){return{from:a,to:b}}
+function viewReports(){const periods=[["today","Today"],["yesterday","Yesterday"],["week","This Week"],["lastweek","Last Week"],["month","This Month"],["lastmonth","Last Month"],["year","This Year"],["lastyear","Last Year"],["custom","Custom"]];
+ const r=periodRange(reportPeriod)[0];const tt=totals(S,r.from,r.to);
+ const days=[];let cur=r.from;while(cur<=r.to&&days.length<400){days.push(cur);cur=dAdd(cur,1)}
+ let hiDay=null,hiExpDay=null,earnDays=0,expDays=0;
+ days.forEach(d=>{const s=dailySummary(S,d);if(s.income>0)earnDays++;if(s.expense>0)expDays++;
+  if(!hiDay||s.income>hiDay.v)hiDay={d,v:s.income};if(!hiExpDay||s.expense>hiExpDay.v)hiExpDay={d,v:s.expense}});
+ const elapsed=days.filter(d=>d<=todayStr()).length||1;
+ const catMap={};S.transactions.filter(x=>x.type==="expense"&&inRange(x.date,r.from,r.to)).forEach(x=>{const c=catOf(x.categoryId);const n=c?c.name:"Other";catMap[n]=(catMap[n]||0)+x.amountPaise});
+ const catParts=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+ const mo=monthRange(reportMonth);let rows="",col={inc:0,sal:0,pet:0,oth:0,exp:0,net:0};
+ for(let i=1;i<=mo.days;i++){const d=reportMonth+"-"+String(i).padStart(2,"0");const s=dailySummary(S,d);
+  col.inc+=s.income;col.sal+=s.salary;col.pet+=s.petrol;col.oth+=s.otherExp;col.exp+=s.expense;col.net+=s.net;
+  rows+="<tr><td>"+fmtDate(d)+"</td><td>"+fmtINR(s.income)+"</td><td>"+fmtINR(s.salary)+"</td><td>"+fmtINR(s.petrol)+"</td><td>"+fmtINR(s.otherExp)+"</td><td>"+fmtINR(s.expense)+'</td><td class="'+(s.net>=0?"green":"red")+'">'+fmtINR(s.net)+"</td><td>"+fmtINR(s.closing)+"</td></tr>"}
+ return '<div class="chips noprint">'+periods.map(p=>'<button class="chip'+(reportPeriod===p[0]?" on":"")+'" onclick="reportPeriod=\''+p[0]+'\';render()">'+p[1]+"</button>").join("")+"</div>"+
+ (reportPeriod==="custom"?'<div class="card noprint"><div class="grid2"><div><label class="f">'+t("from")+'</label><input type="date" id="rf" value="'+reportFrom+'"></div><div><label class="f">'+t("to")+'</label><input type="date" id="rt" value="'+reportTo+'"></div></div><div style="height:10px"></div><button class="btn block" onclick="reportFrom=document.getElementById(\'rf\').value;reportTo=document.getElementById(\'rt\').value;render()">'+t("apply")+"</button></div>":"")+
+ '<div class="grid">'+statCard(t("income"),fmtINR(tt.income),"green")+statCard(t("expense"),fmtINR(tt.expense),"red")+statCard(t("net"),fmtINR(tt.net),tt.net>=0?"blue":"red")+
+ statCard(t("salary"),fmtINR(tt.salary),"green")+statCard("Petrol",fmtINR(tt.petrol),"amber")+
+ statCard(t("avgIncome")+" ("+t("avgCal")+")",fmtINR(Math.round(tt.income/elapsed)))+statCard(t("avgIncome")+" ("+t("avgEarn")+")",fmtINR(earnDays?Math.round(tt.income/earnDays):0))+
+ statCard(t("avgExpense"),fmtINR(Math.round(tt.expense/elapsed)))+statCard(t("avgSavings"),fmtINR(Math.round(tt.net/elapsed)))+
+ statCard(t("highestIncomeDay"),hiDay?fmtDate(hiDay.d)+" · "+fmtINR(hiDay.v):"—")+statCard(t("highestExpenseDay"),hiExpDay?fmtDate(hiExpDay.d)+" · "+fmtINR(hiExpDay.v):"—")+
+ statCard(t("earningDays"),earnDays)+statCard(t("expenseDays"),expDays)+statCard(t("zeroDays"),Math.max(0,elapsed-earnDays))+"</div>"+
+ '<div style="height:14px"></div><div class="card"><h3>'+t("catBreakdown")+"</h3>"+donut(catParts)+"</div>"+
+ '<div class="card"><div class="row noprint"><h3 class="grow" style="margin:0">'+t("monthlyTable")+'</h3><input type="month" value="'+reportMonth+'" onchange="reportMonth=this.value;render()" style="width:auto"></div>'+
+ '<div class="scrollx"><table><thead><tr><th>'+t("date")+"</th><th>"+t("income")+"</th><th>"+t("salary")+"</th><th>Petrol</th><th>"+t("otherExp")+"</th><th>"+t("expense")+"</th><th>"+t("net")+"</th><th>"+t("closingBal")+"</th></tr></thead><tbody>"+rows+
+ "</tbody><tfoot><tr><td>"+t("total")+"</td><td>"+fmtINR(col.inc)+"</td><td>"+fmtINR(col.sal)+"</td><td>"+fmtINR(col.pet)+"</td><td>"+fmtINR(col.oth)+"</td><td>"+fmtINR(col.exp)+"</td><td>"+fmtINR(col.net)+"</td><td>—</td></tr></tfoot></table></div></div>"}
+/* ---------- history ---------- */
+function viewHistory(){let list=S.transactions.slice();
+ if(txnFilter.q){const q=txnFilter.q.toLowerCase();list=list.filter(x=>{const c=catOf(x.categoryId);return String(x.amountPaise/100).includes(q)||(c&&c.name.toLowerCase().includes(q))||(x.person||"").toLowerCase().includes(q)||(x.notes||"").toLowerCase().includes(q)})}
+ if(txnFilter.type!=="all")list=list.filter(x=>x.type===txnFilter.type);
+ if(txnFilter.account!=="all")list=list.filter(x=>x.accountId===txnFilter.account||x.toAccountId===txnFilter.account);
+ if(txnFilter.payment!=="all")list=list.filter(x=>x.payment===txnFilter.payment);
+ if(txnFilter.from)list=list.filter(x=>x.date>=txnFilter.from);if(txnFilter.to)list=list.filter(x=>x.date<=txnFilter.to);
+ if(txnFilter.sort==="new")list=sortedTxns(list);else if(txnFilter.sort==="old")list=sortedTxns(list).reverse();
+ else if(txnFilter.sort==="high")list.sort((a,b)=>b.amountPaise-a.amountPaise);else list.sort((a,b)=>a.amountPaise-b.amountPaise);
+ const groups={};list.forEach(x=>{(groups[x.date]=groups[x.date]||[]).push(x)});
+ const body=Object.keys(groups).sort().reverse().map(d=>'<h3 style="margin:16px 0 4px">'+fmtDate(d)+"</h3>"+groups[d].map(x=>txnItem(x,false)).join("")).join("");
+ return "<h2>"+t("history")+'</h2><div class="card"><input placeholder="'+t("search")+'" value="'+esc(txnFilter.q)+'" oninput="txnFilter.q=this.value;renderKeepFocus(this)">'+
+ '<div class="grid2"><div><label class="f">'+t("income")+"/"+t("expense")+'</label><select onchange="txnFilter.type=this.value;render()"><option value="all">'+t("all")+'</option><option value="income"'+(txnFilter.type==="income"?" selected":"")+">"+t("income")+'</option><option value="expense"'+(txnFilter.type==="expense"?" selected":"")+">"+t("expense")+'</option><option value="transfer"'+(txnFilter.type==="transfer"?" selected":"")+">Transfer</option></select></div>"+
+ '<div><label class="f">'+t("account")+'</label><select onchange="txnFilter.account=this.value;render()"><option value="all">'+t("all")+"</option>"+accOptions(txnFilter.account)+"</select></div>"+
+ '<div><label class="f">'+t("payment")+'</label><select onchange="txnFilter.payment=this.value;render()"><option value="all">'+t("all")+"</option>"+payOptions(txnFilter.payment)+"</select></div>"+
+ '<div><label class="f">Sort</label><select onchange="txnFilter.sort=this.value;render()">'+[["new",t("sortNew")],["old",t("sortOld")],["high",t("sortHigh")],["low",t("sortLow")]].map(o=>'<option value="'+o[0]+'"'+(txnFilter.sort===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+"</select></div>"+
+ '<div><label class="f">'+t("from")+'</label><input type="date" value="'+txnFilter.from+'" onchange="txnFilter.from=this.value;render()"></div>'+
+ '<div><label class="f">'+t("to")+'</label><input type="date" value="'+txnFilter.to+'" onchange="txnFilter.to=this.value;render()"></div></div></div>'+
+ '<div class="card">'+(list.length?body:'<div class="empty"><span class="ic">🔍</span>'+t("noData")+"</div>")+"</div>"}
+function renderKeepFocus(el){const v=el.value,pos=el.selectionStart;render();const n=document.querySelector('input[placeholder]');if(n){n.focus();n.setSelectionRange(pos,pos)}}
+/* ---------- petrol ---------- */
+function viewPetrol(){const fs=fuelStats(S);const list=S.fuel.slice().sort((a,b)=>b.date<a.date?-1:1);
+ return "<h2>⛽ "+t("petrolMgr")+'</h2><div class="grid">'+statCard("Today",fmtINR(fs.today))+statCard(t("thisWeek"),fmtINR(fs.week))+statCard(t("petrol"),fmtINR(fs.month))+
+ statCard("Year",fmtINR(fs.year))+statCard(t("litres"),fs.totalLitres.toFixed(2)+" L")+statCard(t("distance"),fs.distance?fs.distance+" km":"—")+
+ statCard(t("mileage"),fs.mileage?fs.mileage.toFixed(1)+" km/L":"—")+statCard(t("costKm"),fs.costPerKm?fmtINR(Math.round(fs.costPerKm)):"—")+"</div>"+
+ '<div style="height:14px"></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">'+t("vehicles")+'</h3><button class="btn sec sm" onclick="vehicleForm()">+ '+t("addVehicle")+"</button></div>"+
+ (S.vehicles.length?S.vehicles.map(v=>'<div class="item"><div class="cat-ic">🏍️</div><div class="grow"><div class="t">'+esc(v.name)+'</div><div class="s">'+esc(v.type)+'</div></div><button class="iconbtn" onclick="delVehicle(\''+v.id+'\')">🗑️</button></div>').join(""):'<div class="empty">'+t("noData")+"</div>")+"</div>"+
+ '<button class="btn block" onclick="fuelForm()">+ '+t("addFuel")+'</button><div style="height:14px"></div>'+
+ '<div class="card"><h3>'+t("transactions")+"</h3>"+(list.length?list.map(f=>{const v=S.vehicles.find(x=>x.id===f.vehicleId);
+  return '<div class="item"><div class="cat-ic">⛽</div><div class="grow"><div class="t">'+esc(v?v.name:"")+" · "+f.litres+" L @ "+fmtINR(f.pricePaisePerLitre)+'/L</div><div class="s">'+fmtDate(f.date)+(f.odometer?" · "+f.odometer+" km":"")+(f.fullTank?" · Full":"")+(f.pump?" · "+esc(f.pump):"")+'</div></div><div class="amt red">−'+fmtINR(f.totalPaise)+'</div><button class="iconbtn" onclick="delFuel(\''+f.id+'\')">🗑️</button></div>'}).join(""):'<div class="empty"><span class="ic">⛽</span>'+t("noData")+"</div>")+"</div>"}
+function vehicleForm(){openModal("<h2>"+t("addVehicle")+'</h2><form onsubmit="return submitVehicle(event)"><label class="f">Name</label><input name="name" required placeholder="e.g. Splendor / Activa / Swift"><label class="f">Type</label><select name="type"><option>Bike</option><option>Scooter</option><option>Car</option><option>Other</option></select><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitVehicle(ev){ev.preventDefault();const f=fd(ev.target);S.vehicles.push({id:uid(),name:f.name,type:f.type});save();closeModal();render();toast(t("savedOk"));return false}
+function delVehicle(id){if(!confirm(t("confirmDel")))return;S.vehicles=S.vehicles.filter(v=>v.id!==id);save();render()}
+function fuelForm(){if(!S.vehicles.length){toast(t("addVehicle"));vehicleForm();return}
+ openModal("<h2>⛽ "+t("addFuel")+'</h2><form onsubmit="return submitFuel(event)">'+
+ '<label class="f">'+t("vehicles")+'</label><select name="vehicleId">'+S.vehicles.map(v=>'<option value="'+v.id+'">'+esc(v.name)+"</option>").join("")+"</select>"+
+ '<label class="f">Fuel</label><select name="fuelType"><option>Petrol</option><option>Diesel</option><option>CNG</option></select>'+
+ '<div class="grid2"><div><label class="f">'+t("pricePerLitre")+'</label><input name="price" id="fuel-price" type="number" step="0.01" min="0.01" required inputmode="decimal" oninput="fuelCalc()"></div>'+
+ '<div><label class="f">'+t("litres")+'</label><input name="litres" id="fuel-litres" type="number" step="0.01" min="0.01" required inputmode="decimal" oninput="fuelCalc()"></div></div>'+
+ '<label class="f">'+t("total")+' (₹)</label><input name="total" id="fuel-total" type="number" step="0.01" inputmode="decimal" oninput="fuelCalcTotal()">'+
+ '<div class="grid2"><div><label class="f">'+t("date")+'</label><input name="date" type="date" required value="'+todayStr()+'"></div>'+
+ '<div><label class="f">'+t("odometer")+'</label><input name="odometer" type="number" min="0" inputmode="numeric"></div></div>'+
+ '<label class="f"><input type="checkbox" name="fullTank" style="width:auto"> '+t("fullTank")+"</label>"+
+ '<label class="f">'+t("account")+'</label><select name="accountId">'+accOptions()+'</select><label class="f">'+t("payment")+'</label><select name="payment">'+payOptions("Cash")+"</select>"+
+ '<label class="f">'+t("pump")+'</label><input name="pump"><label class="f">'+t("notes")+'</label><input name="notes">'+
+ '<div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function fuelCalc(){const p=parseFloat(document.getElementById("fuel-price").value),l=parseFloat(document.getElementById("fuel-litres").value);
+ if(p>0&&l>0)document.getElementById("fuel-total").value=(p*l).toFixed(2)}
+function fuelCalcTotal(){const p=parseFloat(document.getElementById("fuel-price").value),tot=parseFloat(document.getElementById("fuel-total").value);
+ if(p>0&&tot>0)document.getElementById("fuel-litres").value=(tot/p).toFixed(2)}
+function submitFuel(ev){ev.preventDefault();const f=fd(ev.target);const price=toPaise(f.price),litres=parseFloat(f.litres);
+ if(!isFinite(price)||price<=0||!(litres>0)){toast(t("invalidAmount"));return false}
+ addFuelEntry(S,{vehicleId:f.vehicleId,fuelType:f.fuelType,date:f.date,time:nowTime(),pricePaisePerLitre:price,litres,odometer:parseFloat(f.odometer)||0,fullTank:!!f.fullTank,pump:f.pump,notes:f.notes,accountId:f.accountId,payment:f.payment});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function delFuel(id){if(!confirm(t("confirmDel")))return;deleteFuelEntry(S,id);save();render()}
+/* ---------- salary ---------- */
+function viewSalary(){const yr=todayStr().slice(0,4);const annual=S.salaryRecords.filter(r=>r.month.startsWith(yr)).reduce((s,r)=>s+salaryReceived(r),0);
+ return "<h2>🏦 "+t("salaryMgr")+'</h2><div class="grid">'+statCard("Annual "+t("received"),fmtINR(annual),"green")+"</div>"+
+ '<div style="height:14px"></div><button class="btn block" onclick="salaryForm()">+ '+t("addSalary")+'</button><div style="height:14px"></div>'+
+ (S.salaryRecords.length?S.salaryRecords.slice().sort((a,b)=>b.month<a.month?-1:1).map(r=>{const pay=salaryPayable(r),rec=salaryReceived(r),pend=pay-rec;
+  return '<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:800">'+esc(r.employer)+" · "+r.month+'</div><div class="s muted">'+t("expected")+" "+fmtINR(r.expectedPaise)+" · Overtime "+fmtINR(r.overtimePaise||0)+" · Bonus "+fmtINR(r.bonusPaise||0)+" · Deductions "+fmtINR(r.deductionsPaise||0)+" · Advance "+fmtINR(r.advancePaise||0)+'</div></div><button class="iconbtn" onclick="delSalary(\''+r.id+'\')">🗑️</button></div>'+
+  '<div class="grid" style="margin-top:10px">'+statCard(t("received"),fmtINR(rec),"green")+statCard(t("pending"),fmtINR(pend),pend>0?"amber":"green")+"</div>"+
+  (r.payments||[]).map(p=>'<div class="item"><div class="grow"><div class="t">'+fmtINR(p.amountPaise)+'</div><div class="s">'+fmtDate(p.date)+"</div></div></div>").join("")+
+  '<button class="btn sec block" style="margin-top:10px" onclick="salaryPayForm(\''+r.id+'\')">+ '+t("addPayment")+"</button></div>"}).join(""):'<div class="card empty"><span class="ic">🏦</span>'+t("noData")+"</div>")}
+function salaryForm(){openModal("<h2>"+t("addSalary")+'</h2><form onsubmit="return submitSalary(event)">'+
+ '<label class="f">'+t("employer")+'</label><input name="employer" required><label class="f">Month</label><input name="month" type="month" required value="'+monthOf(todayStr())+'">'+
+ '<label class="f">'+t("expected")+' (₹)</label><input name="expected" type="number" step="0.01" min="0" required inputmode="decimal">'+
+ '<div class="grid2"><div><label class="f">Overtime (₹)</label><input name="overtime" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div><div><label class="f">Bonus (₹)</label><input name="bonus" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div>'+
+ '<div><label class="f">Deductions (₹)</label><input name="deductions" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div><div><label class="f">Advance (₹)</label><input name="advance" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div></div>'+
+ '<label class="f">'+t("notes")+'</label><input name="notes"><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitSalary(ev){ev.preventDefault();const f=fd(ev.target);
+ S.salaryRecords.push({id:uid(),employer:f.employer,month:f.month,expectedPaise:toPaise(f.expected)||0,overtimePaise:toPaise(f.overtime)||0,bonusPaise:toPaise(f.bonus)||0,deductionsPaise:toPaise(f.deductions)||0,advancePaise:toPaise(f.advance)||0,notes:f.notes,payments:[]});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function salaryPayForm(id){openModal("<h2>"+t("addPayment")+'</h2><form onsubmit="return submitSalaryPay(event,\''+id+'\')">'+
+ '<label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal">'+
+ '<label class="f">'+t("date")+'</label><input name="date" type="date" required value="'+todayStr()+'">'+
+ '<label class="f">'+t("account")+'</label><select name="accountId">'+accOptions()+'</select><label class="f">'+t("payment")+'</label><select name="payment">'+payOptions("Bank Transfer")+"</select>"+
+ '<div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitSalaryPay(ev,id){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);
+ if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ addSalaryPayment(S,id,{amountPaise:amt,date:f.date,time:nowTime(),accountId:f.accountId,payment:f.payment});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function delSalary(id){if(!confirm(t("confirmDel")))return;deleteSalaryRecord(S,id);save();render()}
+/* ---------- accounts ---------- */
+function viewAccounts(){return "<h2>👛 "+t("accounts")+'</h2><div class="grid2"><button class="btn" onclick="accountForm()">+ '+t("newAccount")+'</button><button class="btn blueb" onclick="transferForm()">🔁 '+t("transfer")+'</button></div><div style="height:14px"></div>'+
+ S.accounts.map(a=>{const bal=accountBalance(S,a.id);const inc=S.transactions.filter(x=>x.type==="income"&&x.accountId===a.id).reduce((s,x)=>s+x.amountPaise,0);
+  const exp=S.transactions.filter(x=>x.type==="expense"&&x.accountId===a.id).reduce((s,x)=>s+x.amountPaise,0);
+  return '<div class="card"><div class="row"><div class="cat-ic" style="background:var(--blue-bg)">👛</div><div class="grow"><div class="t" style="font-weight:800">'+esc(a.name)+(a.archived?' <span class="badge">'+t("archived")+"</span>":"")+'</div><div class="s muted">'+esc(a.type)+" · +"+fmtINR(inc)+" / −"+fmtINR(exp)+'</div></div><div class="amt blue">'+fmtINR(bal)+'</div></div>'+
+  '<div class="row" style="margin-top:8px"><button class="btn sec sm" onclick="accountForm(\''+a.id+'\')">'+t("edit")+'</button><button class="btn ghost sm" onclick="toggleArchiveAcc(\''+a.id+'\')">'+(a.archived?t("restoreCat"):t("archive"))+"</button></div></div>"}).join("")}
+function accountForm(id){const a=id?accOf(id):{};
+ openModal("<h2>"+t("newAccount")+'</h2><form onsubmit="return submitAccount(event,\''+(id||"")+'\')">'+
+ '<label class="f">'+t("accountName")+'</label><input name="name" required value="'+esc(a.name||"")+'">'+
+ '<label class="f">'+t("accountType")+'</label><select name="type">'+["Cash","Bank Account","UPI-linked Bank Account","Digital Wallet","Savings Account","Custom"].map(x=>'<option'+(a.type===x?" selected":"")+">"+x+"</option>").join("")+"</select>"+
+ '<label class="f">'+t("opening")+'</label><input name="opening" type="number" step="0.01" inputmode="decimal" value="'+(a.openingPaise?a.openingPaise/100:0)+'">'+
+ '<div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitAccount(ev,id){ev.preventDefault();const f=fd(ev.target);
+ if(id){const a=accOf(id);a.name=f.name;a.type=f.type;a.openingPaise=toPaise(f.opening)||0}
+ else S.accounts.push({id:uid(),name:f.name,type:f.type,openingPaise:toPaise(f.opening)||0,archived:false});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function toggleArchiveAcc(id){const a=accOf(id);a.archived=!a.archived;save();render()}
+function transferForm(){if(S.accounts.filter(a=>!a.archived).length<2){toast(t("newAccount"));return}
+ openModal("<h2>🔁 "+t("transfer")+'</h2><form onsubmit="return submitTransfer(event)">'+
+ '<label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal">'+
+ '<label class="f">'+t("from")+'</label><select name="fromId">'+accOptions()+"</select>"+
+ '<label class="f">'+t("to")+'</label><select name="toId">'+accOptions()+"</select>"+
+ '<label class="f">'+t("date")+'</label><input name="date" type="date" required value="'+todayStr()+'">'+
+ '<label class="f">'+t("notes")+'</label><input name="notes"><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitTransfer(ev){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);
+ if(!isFinite(amt)||amt<=0||f.fromId===f.toId){toast(t("invalidAmount"));return false}
+ addTxn(S,{type:"transfer",amountPaise:amt,categoryId:"",date:f.date,time:nowTime(),accountId:f.fromId,toAccountId:f.toId,payment:"Transfer",person:"",notes:f.notes||"Transfer",source:"manual"});
+ save();closeModal();render();toast(t("savedOk"));return false}
+/* ---------- udhar ---------- */
+function viewUdhar(){const out=outstanding(S);const list=S.loans.filter(l=>l.direction===udharTab);
+ return "<h2>🤝 "+t("udhar")+'</h2><div class="grid">'+statCard(t("toReceive"),fmtINR(out.receive),"green")+statCard(t("toPay"),fmtINR(out.pay),"red")+"</div>"+
+ '<div style="height:14px"></div><div class="chips"><button class="chip'+(udharTab==="given"?" on":"")+'" onclick="udharTab=\'given\';render()">'+t("given")+'</button><button class="chip'+(udharTab==="taken"?" on":"")+'" onclick="udharTab=\'taken\';render()">'+t("taken")+"</button></div>"+
+ '<button class="btn block" onclick="loanForm()">+ '+t("addLoan")+'</button><div style="height:14px"></div>'+
+ (list.length?list.map(l=>{const rem=loanRemaining(l);const overdue=rem>0&&l.dueDate&&l.dueDate<todayStr();
+  return '<div class="card"><div class="row"><div class="grow"><div class="t" style="font-weight:800">'+esc(l.person)+(overdue?' <span class="badge red">'+t("overdue")+"</span>":rem<=0?' <span class="badge green">✓</span>':"")+'</div><div class="s muted">'+fmtDate(l.date)+(l.dueDate?" → "+fmtDate(l.dueDate):"")+(l.mobile?" · "+esc(l.mobile):"")+'</div></div><button class="iconbtn" onclick="delLoan(\''+l.id+'\')">🗑️</button></div>'+
+  '<div class="grid" style="margin-top:10px">'+statCard(t("total"),fmtINR(l.amountPaise))+statCard(t("remaining"),fmtINR(rem),rem>0?"amber":"green")+"</div>"+
+  (l.repayments||[]).map(r=>'<div class="item"><div class="grow"><div class="t">'+fmtINR(r.amountPaise)+'</div><div class="s">'+fmtDate(r.date)+"</div></div></div>").join("")+
+  (rem>0?'<button class="btn sec block" style="margin-top:10px" onclick="repayForm(\''+l.id+'\')">+ '+t("repay")+"</button>":"")+"</div>"}).join(""):'<div class="card empty"><span class="ic">🤝</span>'+t("noData")+"</div>")}
+function loanForm(){openModal("<h2>"+t("addLoan")+" – "+(udharTab==="given"?t("given"):t("taken"))+'</h2><form onsubmit="return submitLoan(event)">'+
+ '<label class="f">'+t("person")+'</label><input name="person" required><label class="f">'+t("mobile")+'</label><input name="mobile" type="tel">'+
+ '<label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal">'+
+ '<div class="grid2"><div><label class="f">'+t("date")+'</label><input name="date" type="date" required value="'+todayStr()+'"></div><div><label class="f">'+t("dueDate")+'</label><input name="dueDate" type="date"></div></div>'+
+ '<label class="f">'+t("account")+'</label><select name="accountId">'+accOptions()+'</select><label class="f">'+t("payment")+'</label><select name="payment">'+payOptions("Cash")+"</select>"+
+ '<label class="f">'+t("notes")+'</label><input name="notes"><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitLoan(ev){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);
+ if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ createLoan(S,{direction:udharTab,person:f.person,mobile:f.mobile,amountPaise:amt,date:f.date,time:nowTime(),dueDate:f.dueDate,accountId:f.accountId,payment:f.payment,notes:f.notes});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function repayForm(id){openModal("<h2>"+t("repay")+'</h2><form onsubmit="return submitRepay(event,\''+id+'\')">'+
+ '<label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal">'+
+ '<label class="f">'+t("date")+'</label><input name="date" type="date" required value="'+todayStr()+'">'+
+ '<label class="f">'+t("account")+'</label><select name="accountId">'+accOptions()+'</select><label class="f">'+t("payment")+'</label><select name="payment">'+payOptions("Cash")+"</select>"+
+ '<div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitRepay(ev,id){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);
+ if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ repayLoan(S,id,{amountPaise:amt,date:f.date,time:nowTime(),accountId:f.accountId,payment:f.payment});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function delLoan(id){if(!confirm(t("confirmDel")))return;deleteLoan(S,id);save();render()}
+/* ---------- budgets & goals ---------- */
+function viewBudgets(){const mo=monthRange(monthOf(todayStr()));
+ return "<h2>🎯 "+t("budgets")+'</h2><button class="btn block" onclick="budgetForm()">+ '+t("addBudget")+'</button><div style="height:14px"></div>'+
+ (S.budgets.length?S.budgets.map(b=>{const spent=S.transactions.filter(x=>x.type==="expense"&&inRange(x.date,mo.from,mo.to)&&(!b.categoryId||x.categoryId===b.categoryId)).reduce((s,x)=>s+x.amountPaise,0);
+  const pct=b.amountPaise?Math.min(100,Math.round(spent/b.amountPaise*100)):0;const c=b.categoryId?catOf(b.categoryId):null;
+  const col=pct>=100?"var(--red)":pct>=90?"#e05252":pct>=75?"var(--amber)":"var(--green)";
+  return '<div class="card"><div class="row"><div class="grow"><b>'+(c?c.icon+" "+esc(c.name):t("total"))+'</b>'+(pct>=75?' <span class="badge '+(pct>=100?"red":"")+'">'+pct+"%</span>":"")+'</div><button class="iconbtn" onclick="delBudget(\''+b.id+'\')">🗑️</button></div>'+
+  '<div class="muted" style="font-size:13px;margin:6px 0">'+t("spent")+" "+fmtINR(spent)+" / "+fmtINR(b.amountPaise)+" · "+t("remaining")+" "+fmtINR(b.amountPaise-spent)+'</div><div class="bar"><i style="width:'+pct+"%;background:"+col+'"></i></div></div>'}).join(""):'<div class="card empty"><span class="ic">🎯</span>'+t("noData")+"</div>")}
+function budgetForm(){openModal("<h2>"+t("addBudget")+'</h2><form onsubmit="return submitBudget(event)"><label class="f">'+t("category")+'</label><select name="categoryId"><option value="">'+t("total")+" "+t("expense")+"</option>"+catOptions("expense")+'</select><label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitBudget(ev){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ S.budgets.push({id:uid(),categoryId:f.categoryId,amountPaise:amt});save();closeModal();render();toast(t("savedOk"));return false}
+function delBudget(id){S.budgets=S.budgets.filter(b=>b.id!==id);save();render()}
+function viewGoals(){return "<h2>🐷 "+t("goals")+'</h2><button class="btn block" onclick="goalForm()">+ '+t("addGoal")+'</button><div style="height:14px"></div>'+
+ (S.goals.length?S.goals.map(g=>{const pct=g.targetPaise?Math.min(100,Math.round(g.savedPaise/g.targetPaise*100)):0;
+  return '<div class="card"><div class="row"><div class="cat-ic" style="background:var(--blue-bg)">'+(g.icon||"🐷")+'</div><div class="grow"><b>'+esc(g.name)+'</b><div class="muted" style="font-size:13px">'+t("savedAmt")+" "+fmtINR(g.savedPaise)+" / "+fmtINR(g.targetPaise)+" · "+pct+"%"+(g.targetDate?" · "+fmtDate(g.targetDate):"")+'</div></div><button class="iconbtn" onclick="delGoal(\''+g.id+'\')">🗑️</button></div>'+
+  '<div class="bar" style="margin:10px 0"><i style="width:'+pct+'%;background:var(--blue)"></i></div><button class="btn blueb block" onclick="goalAddForm(\''+g.id+'\')">+ '+t("addSavings")+"</button></div>"}).join(""):'<div class="card empty"><span class="ic">🐷</span>'+t("noData")+"</div>")}
+function goalForm(){openModal("<h2>"+t("addGoal")+'</h2><form onsubmit="return submitGoal(event)"><label class="f">Name</label><input name="name" required placeholder="Emergency Fund / New Bike…"><label class="f">Icon (emoji)</label><input name="icon" value="🐷"><label class="f">'+t("target")+'</label><input name="target" type="number" step="0.01" min="0.01" required inputmode="decimal"><label class="f">'+t("date")+'</label><input name="targetDate" type="date"><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitGoal(ev){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.target);if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ S.goals.push({id:uid(),name:f.name,icon:f.icon||"🐷",targetPaise:amt,savedPaise:0,targetDate:f.targetDate});save();closeModal();render();toast(t("savedOk"));return false}
+function goalAddForm(id){openModal("<h2>"+t("addSavings")+'</h2><form onsubmit="return submitGoalAdd(event,\''+id+'\')"><label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"><label class="f">'+t("account")+' (optional deduction)</label><select name="accountId"><option value="">—</option>'+accOptions()+'</select><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitGoalAdd(ev,id){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ const g=S.goals.find(x=>x.id===id);g.savedPaise+=amt;
+ if(f.accountId)addTxn(S,{type:"savings_alloc",amountPaise:amt,categoryId:"",date:todayStr(),time:nowTime(),accountId:f.accountId,payment:"Transfer",person:"",notes:"Savings: "+g.name,source:"goal",refId:g.id});
+ save();closeModal();render();toast(t("savedOk"));return false}
+function delGoal(id){if(!confirm(t("confirmDel")))return;S.goals=S.goals.filter(g=>g.id!==id);save();render()}
+/* ---------- recurring ---------- */
+function viewRecurring(){return "<h2>🔁 "+t("recurring")+'</h2><button class="btn block" onclick="recurringForm()">+ '+t("add")+'</button><div style="height:14px"></div>'+
+ (S.recurring.length?S.recurring.map(r=>{const c=catOf(r.categoryId);
+  return '<div class="card"><div class="row"><div class="grow"><b>'+(c?c.icon+" "+esc(c.name):r.type)+"</b> · "+fmtINR(r.amountPaise)+'<div class="muted" style="font-size:13px">'+r.frequency+" · "+t("nextDate")+" "+fmtDate(r.nextDate)+" · "+(r.active?t("active"):t("paused"))+'</div></div>'+
+  '<button class="btn sec sm" onclick="toggleRecurring(\''+r.id+'\')">'+(r.active?"⏸":"▶")+'</button><button class="iconbtn" onclick="delRecurring(\''+r.id+'\')">🗑️</button></div></div>'}).join(""):'<div class="card empty"><span class="ic">🔁</span>'+t("noData")+"</div>")}
+function recurringForm(){openModal("<h2>"+t("recurring")+'</h2><form onsubmit="return submitRecurring(event)">'+
+ '<label class="f">Type</label><select name="type" id="rec-type" onchange="document.getElementById(\'rec-cat\').innerHTML=catOptionsJs(this.value)"><option value="expense">'+t("expense")+'</option><option value="income">'+t("income")+"</option></select>"+
+ '<label class="f">'+t("category")+'</label><select name="categoryId" id="rec-cat">'+catOptions("expense")+"</select>"+
+ '<label class="f">'+t("amount")+'</label><input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal">'+
+ '<label class="f">'+t("frequency")+'</label><select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="yearly">Yearly</option></select>'+
+ '<label class="f">'+t("nextDate")+'</label><input name="nextDate" type="date" required value="'+todayStr()+'">'+
+ '<label class="f">'+t("account")+'</label><select name="accountId">'+accOptions()+'</select><label class="f">'+t("notes")+'</label><input name="notes">'+
+ '<div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function catOptionsJs(type){return catOptions(type)}
+function submitRecurring(ev){ev.preventDefault();const f=fd(ev.target);const amt=toPaise(f.amount);if(!isFinite(amt)||amt<=0){toast(t("invalidAmount"));return false}
+ S.recurring.push({id:uid(),type:f.type,categoryId:f.categoryId,amountPaise:amt,frequency:f.frequency,nextDate:f.nextDate,accountId:f.accountId,payment:"Cash",notes:f.notes,active:true});
+ generateRecurring(S);save();closeModal();render();toast(t("savedOk"));return false}
+function toggleRecurring(id){const r=S.recurring.find(x=>x.id===id);r.active=!r.active;if(r.active)generateRecurring(S);save();render()}
+function delRecurring(id){if(!confirm(t("confirmDel")))return;S.recurring=S.recurring.filter(r=>r.id!==id);save();render()}
+/* ---------- categories ---------- */
+function viewCategories(){const list=(type)=>S.categories.filter(c=>c.type===type).map(c=>'<div class="item"><div class="cat-ic">'+c.icon+'</div><div class="grow"><div class="t">'+esc(c.name)+(c.archived?' <span class="badge">'+t("archived")+"</span>":"")+'</div></div><button class="btn ghost sm" onclick="toggleArchiveCat(\''+c.id+'\')">'+(c.archived?t("restoreCat"):t("archive"))+"</button></div>").join("");
+ return "<h2>🏷️ "+t("categories")+'</h2><button class="btn block" onclick="categoryForm()">+ '+t("addCategory")+'</button><div style="height:14px"></div>'+
+ '<div class="card"><h3>'+t("income")+"</h3>"+list("income")+'</div><div class="card"><h3>'+t("expense")+"</h3>"+list("expense")+"</div>"}
+function categoryForm(){openModal("<h2>"+t("addCategory")+'</h2><form onsubmit="return submitCategory(event)"><label class="f">Type</label><select name="type"><option value="expense">'+t("expense")+'</option><option value="income">'+t("income")+'</option></select><label class="f">Name</label><input name="name" required><label class="f">Icon (emoji)</label><input name="icon" value="🏷️"><div style="height:16px"></div><button class="btn block">'+t("save")+"</button></form>")}
+function submitCategory(ev){ev.preventDefault();const f=fd(ev.target);S.categories.push({id:uid(),type:f.type,name:f.name,icon:f.icon||"🏷️",archived:false,custom:true});save();closeModal();render();toast(t("savedOk"));return false}
+function toggleArchiveCat(id){const c=catOf(id);c.archived=!c.archived;save();render()}
+/* ---------- export / backup ---------- */
+function download(name,content,mime){const blob=new Blob([content],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportCSV(){const head="Date,Time,Type,Category,Amount (INR),Account,Payment,Person,Notes\n";
+ const rows=sortedTxns(S.transactions).reverse().map(x=>{const c=catOf(x.categoryId);const a=accOf(x.accountId);
+  return[fmtDate(x.date),x.time||"",x.type,c?c.name:"",(x.amountPaise/100).toFixed(2),a?a.name:"",x.payment||"",'"'+String(x.person||"").replace(/"/g,'""')+'"','"'+String(x.notes||"").replace(/"/g,'""')+'"'].join(",")}).join("\n");
+ download("roz-ka-hisab-transactions.csv","﻿"+head+rows,"text/csv;charset=utf-8");toast(t("savedOk"))}
+function exportJSON(){download("roz-ka-hisab-backup-"+todayStr()+".json",JSON.stringify(S,null,2),"application/json");toast(t("savedOk"))}
+function importJSON(input){const file=input.files[0];if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{const data=JSON.parse(reader.result);
+  if(!data||!Array.isArray(data.transactions)||!Array.isArray(data.accounts)||!data.settings)throw new Error("invalid");
+  if(!confirm(t("restore")+"? "+t("resetConfirm")))return;
+  S=data;if(!S.categories||!S.categories.length)S.categories=defaultCategories();save();applyTheme();render();toast(t("savedOk"));
+ }catch(e){toast("Invalid backup file")}};reader.readAsText(file);input.value=""}
+function viewExport(){return "<h2>💾 "+t("exportData")+'</h2><div class="card">'+
+ '<button class="btn block" onclick="exportCSV()">⬇️ '+t("csv")+'</button><div style="height:10px"></div>'+
+ '<button class="btn sec block" onclick="exportJSON()">⬇️ '+t("backup")+'</button><div style="height:10px"></div>'+
+ '<label class="btn ghost block" style="text-align:center;cursor:pointer">⬆️ '+t("restore")+'<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></label><div style="height:10px"></div>'+
+ '<button class="btn blueb block" onclick="go(\'reports\');setTimeout(()=>window.print(),300)">🖨️ '+t("printReport")+"</button></div>"}
+/* ---------- settings ---------- */
+async function hashPin(pin){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("rkh:"+pin));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("")}
+function viewSettings(){const st=S.settings;
+ return "<h2>⚙️ "+t("settings")+'</h2><div class="card"><h3>'+t("profile")+'</h3><label class="f">'+t("yourName")+'</label><input id="set-name" value="'+esc(st.name||"")+'">'+
+ '<label class="f">'+t("language")+'</label><select id="set-lang" onchange="S.settings.lang=this.value;save();render()"><option value="en"'+(st.lang==="en"?" selected":"")+'>English</option><option value="hi"'+(st.lang==="hi"?" selected":"")+'>हिन्दी</option></select>'+
+ '<label class="f">'+t("theme")+'</label><select onchange="S.settings.theme=this.value;save();applyTheme();render()">'+[["system",t("system")],["light",t("light")],["dark",t("dark")]].map(o=>'<option value="'+o[0]+'"'+(st.theme===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+"</select>"+
+ '<div style="height:12px"></div><button class="btn block" onclick="S.settings.name=document.getElementById(\'set-name\').value;save();render();toast(t(\'savedOk\'))">'+t("save")+"</button></div>"+
+ '<div class="card"><h3>🔒 '+t("pin")+"</h3>"+(st.pinHash?'<button class="btn redb block" onclick="removePin()">'+t("removePin")+"</button>":
+ '<label class="f">PIN (4-8 digits)</label><input id="set-pin" type="password" inputmode="numeric" maxlength="8"><div style="height:10px"></div><button class="btn block" onclick="setPin()">'+t("setPin")+"</button>")+"</div>"+
+ '<div class="card"><button class="btn redb block" onclick="resetAll()">⚠️ '+t("reset")+'</button><p class="muted" style="font-size:13px">'+t("about")+"</p></div>"}
+async function setPin(){const pin=document.getElementById("set-pin").value.trim();if(!/^\d{4,8}$/.test(pin)){toast("PIN 4-8 digits");return}
+ S.settings.pinHash=await hashPin(pin);sessionStorage.setItem("rkh_unlocked","1");save();render();toast(t("savedOk"))}
+function removePin(){S.settings.pinHash="";save();render();toast(t("savedOk"))}
+function resetAll(){if(!confirm(t("resetConfirm")))return;localStorage.removeItem(LS_KEY);S=newState();save();view="home";applyTheme();render()}
+/* ---------- more menu ---------- */
+function viewMore(){const items=[["📜",t("history"),"history"],["⛽",t("petrolMgr"),"petrol"],["🏦",t("salaryMgr"),"salary"],["👛",t("accounts"),"accounts"],["🤝",t("udhar"),"udhar"],["🎯",t("budgets"),"budgets"],["🐷",t("goals"),"goals"],["🔁",t("recurring"),"recurring"],["🏷️",t("categories"),"categories"],["💾",t("exportData"),"export"],["⚙️",t("settings"),"settings"]];
+ return "<h2>"+t("more")+"</h2>"+items.map(i=>'<button class="menu-item" onclick="go(\''+i[2]+'\')"><span class="ic">'+i[0]+'</span><span class="grow">'+i[1]+"</span>›</button>").join("")}
+/* ---------- setup & lock ---------- */
+function viewSetup(){return '<div class="center-screen"><div class="card"><div style="text-align:center;font-size:54px">₹</div><h2 style="text-align:center">Roz Ka Hisab</h2><p class="muted" style="text-align:center">'+t("setup")+"</p>"+
+ '<form onsubmit="return submitSetup(event)"><label class="f">'+t("yourName")+'</label><input name="name" required>'+
+ '<label class="f">'+t("language")+'</label><select name="lang" onchange="S.settings.lang=this.value;save();render()"><option value="en"'+(S.settings.lang==="en"?" selected":"")+'>English</option><option value="hi"'+(S.settings.lang==="hi"?" selected":"")+'>हिन्दी</option></select>'+
+ '<label class="f">'+t("firstAccount")+'</label><input name="accName" required value="Cash">'+
+ '<label class="f">'+t("accountType")+'</label><select name="accType"><option>Cash</option><option>Bank Account</option><option>UPI-linked Bank Account</option><option>Digital Wallet</option><option>Savings Account</option></select>'+
+ '<label class="f">'+t("opening")+'</label><input name="opening" type="number" step="0.01" inputmode="decimal" value="0">'+
+ '<div style="height:16px"></div><button class="btn block">'+t("start")+" ▶</button></form></div></div>"}
+function submitSetup(ev){ev.preventDefault();const f=fd(ev.target);S.settings.name=f.name;S.settings.lang=f.lang;S.settings.setupDone=true;
+ if(!S.accounts.length)S.accounts.push({id:uid(),name:f.accName,type:f.accType,openingPaise:toPaise(f.opening)||0,archived:false});
+ save();render();return false}
+function viewLock(){return '<div class="center-screen"><div class="card" style="text-align:center"><div style="font-size:54px">🔒</div><h2>Roz Ka Hisab</h2>'+
+ '<form onsubmit="return submitUnlock(event)"><label class="f">'+t("enterPin")+'</label><input id="unlock-pin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:24px;letter-spacing:6px">'+
+ '<div style="height:14px"></div><button class="btn block">'+t("unlock")+"</button></form></div></div>"}
+async function submitUnlock(ev){ev.preventDefault();const pin=document.getElementById("unlock-pin").value.trim();
+ if(await hashPin(pin)===S.settings.pinHash){sessionStorage.setItem("rkh_unlocked","1");render()}else toast(t("wrongPin"));return false}
+/* ---------- shell ---------- */
+function go(v){view=v;render();window.scrollTo(0,0)}
+function render(){applyTheme();const root=document.getElementById("root");
+ if(!S.settings.setupDone){root.innerHTML=viewSetup();return}
+ if(S.settings.pinHash&&!sessionStorage.getItem("rkh_unlocked")){root.innerHTML=viewLock();return}
+ const views={home:viewHome,daily:viewDaily,add:viewAdd,reports:viewReports,more:viewMore,history:viewHistory,petrol:viewPetrol,salary:viewSalary,accounts:viewAccounts,udhar:viewUdhar,budgets:viewBudgets,goals:viewGoals,recurring:viewRecurring,categories:viewCategories,export:viewExport,settings:viewSettings};
+ const navMain=["home","daily","add","reports","more"].includes(view)?view:"more";
+ root.innerHTML='<header class="top"><div class="logo">₹</div><div class="grow"><h1>Roz Ka Hisab</h1><small>'+esc(S.settings.name||"")+" · "+fmtDate(todayStr())+'</small></div><button class="iconbtn" style="font-size:21px" onclick="S.settings.lang=S.settings.lang===\'hi\'?\'en\':\'hi\';save();render()">🌐</button></header>'+
+ "<main>"+(views[view]||viewHome)()+"</main>"+
+ '<nav class="bottom noprint">'+
+ [["home","🏠",t("home")],["daily","📅",t("daily")],["add","＋",t("add")],["reports","📊",t("reports")],["more","☰",t("more")]].map(n=>'<button class="'+(n[0]==="add"?"add ":"")+(navMain===n[0]?"on":"")+'" onclick="go(\''+n[0]+'\')"><span class="ic">'+n[1]+"</span>"+n[2]+"</button>").join("")+"</nav>"}
+generateRecurring(S);save();render();
+
+</script>
+</body>
+</html>
